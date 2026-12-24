@@ -2,9 +2,10 @@ package com.meditrack;
 
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
+import com.meditrack.controller.UserController;
 import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
-import com.meditrack.view.HomeView;
+import com.meditrack.view.LoginView;
 import java.time.LocalDate;
 import javax.swing.SwingUtilities;
 
@@ -21,8 +22,11 @@ public class MediTrack {
         categoryController.addCategory(new Category(categoryController.createId(), "Syrup"));
         categoryController.addCategory(new Category(categoryController.createId(), "Ointment"));
 
+        // a made-up account for testing
+        new UserController().register("Test Admin", "admin", "test123", "test123");
+
         SwingUtilities.invokeLater(() ->
-                new HomeView(controller, categoryController).setVisible(true));
+                new LoginView(controller, categoryController).setVisible(true));
     }
 
     /** Adds ten sample medicines, from the oldest to the newest. */

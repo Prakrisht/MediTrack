@@ -11,7 +11,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -82,9 +81,8 @@ public class SideMenu extends JPanel {
             new MedicineListView(controller, categoryController).setVisible(true);
         } else if (name.equals("Categories")) {
             new CategoryView(controller, categoryController).setVisible(true);
-        } else {
-            JOptionPane.showMessageDialog(screen, name + " is not ready yet");
-            return;
+        } else if (name.equals("Log out")) {
+            new LoginView(controller, categoryController).setVisible(true);
         }
         screen.dispose();
     }
