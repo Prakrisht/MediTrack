@@ -76,6 +76,8 @@ public class SideMenu extends JPanel {
         }
         if (name.equals("Home")) {
             new HomeView(controller, categoryController).setVisible(true);
+        } else if (name.equals("Dashboard")) {
+            new DashboardView(controller, categoryController).setVisible(true);
         } else if (name.equals("Inventory")) {
             new MedicineListView(controller, categoryController).setVisible(true);
         } else if (name.equals("Categories")) {

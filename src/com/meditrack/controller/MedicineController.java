@@ -4,7 +4,9 @@ import com.meditrack.model.Medicine;
 import com.meditrack.util.Validator;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
 import java.util.Stack;
 
 /** Manages the medicine records (CRUD). */
@@ -130,6 +132,64 @@ public class MedicineController {
             }
         }
         return count;
+    }
+
+    /** Returns the last five medicines added. */
+    public Queue<Medicine> getRecentlyAdded() {
+        Queue<Medicine> recent = new LinkedList<>();
+        for (Medicine m : medicines) {
+            recent.add(m);
+            if (recent.size() > 5) {
+                recent.poll();             // removes the oldest one
+            }
+        }
+        return recent;
+    }
+
+    /** Returns the value of all the stock. */
+    public double getTotalStockValue() {
+        double total = 0;
+        for (Medicine m : medicines) {
+            total += m.getStockValue();
+        }
+        return total;
+    }
+
+    /** Returns the value of the stock added from start to end, counting both days. */
+    public double getValueAddedBetween(LocalDate start, LocalDate end) {
+        double total = 0;
+        for (Medicine m : medicines) {
+            if (!m.getDateAdded().isBefore(start) && !m.getDateAdded().isAfter(end)) {
+                total += m.getStockValue();
+            }
+        }
+        return total;
+    }
+
+    /** Returns the medicines that are low, expiring soon or expired. */
+    public List<Medicine> getNeedsAttention() {
+        List<Medicine> result = new ArrayList<>();
+        for (Medicine m : medicines) {
+            if (m.isLowStock() || m.isExpiringSoon() || m.isExpired()) {
+                result.add(m);
+            }
+        }
+        return result;
+    }
+
+    /** Returns the text for the Status column. */
+    public String getStatus(Medicine m) {
+        if (m.isExpired()) {
+            return "Expired";
+        } else if (m.isLowStock() && m.isExpiringSoon()) {
+            return "Low Stock, Expiring Soon";
+        } else if (m.isLowStock()) {
+            return "Low Stock";
+        } else if (m.isExpiringSoon()) {
+            return "Expiring Soon";
+        } else {
+            return "In Stock";
+        }
     }
 
     /** Updates a medicine. Returns false if the ID isn't found. */

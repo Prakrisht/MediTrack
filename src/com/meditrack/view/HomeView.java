@@ -20,11 +20,11 @@ public class HomeView extends JFrame {
         // three cards next to each other
         JPanel cards = new JPanel(new GridLayout(1, 3, 14, 0));
         cards.setBackground(Theme.BACKGROUND);
-        cards.add(Theme.createCard("Total medicines",
+        cards.add(Theme.createCard("cross", "Total medicines",
                 String.valueOf(controller.getAllMedicines().size())));
-        cards.add(Theme.createCard("Low stock",
+        cards.add(Theme.createCard("low", "Low stock",
                 String.valueOf(controller.countLowStock())));
-        cards.add(Theme.createCard("Expiring soon",
+        cards.add(Theme.createCard("clock", "Expiring soon",
                 String.valueOf(controller.countExpiringSoon())));
 
         JPanel middle = new JPanel(new BorderLayout());    // stops the cards stretching
@@ -42,7 +42,7 @@ public class HomeView extends JFrame {
         add(content, BorderLayout.CENTER);
 
         setTitle("MediTrack - Home");
-        setSize(1080, 580);
+        setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);                   // centre of the screen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }

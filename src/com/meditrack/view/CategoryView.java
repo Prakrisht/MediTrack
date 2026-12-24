@@ -56,7 +56,7 @@ public class CategoryView extends JFrame {
         add(content, BorderLayout.CENTER);
 
         setTitle("MediTrack - Categories");
-        setSize(1080, 580);
+        setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);                   // centre of the screen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 

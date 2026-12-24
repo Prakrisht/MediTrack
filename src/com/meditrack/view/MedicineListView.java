@@ -57,7 +57,7 @@ public class MedicineListView extends JFrame {
         add(content, BorderLayout.CENTER);
 
         setTitle("MediTrack - Medicine Inventory");
-        setSize(1080, 580);
+        setSize(Theme.WINDOW_WIDTH, Theme.WINDOW_HEIGHT);
         setLocationRelativeTo(null);                   // centre of the screen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -125,7 +125,7 @@ public class MedicineListView extends JFrame {
         for (Medicine m : controller.getAllMedicines()) {
             String price = String.format("%.2f", m.getPrice());     // 5.0 becomes 5.00
             tableModel.addRow(new Object[]{m.getId(), m.getName(), m.getCategory(),
-                    m.getQuantity(), price, m.getExpiryDate(), getStatus(m)});
+                    m.getQuantity(), price, m.getExpiryDate(), controller.getStatus(m)});
         }
     }
 
@@ -172,21 +172,6 @@ public class MedicineListView extends JFrame {
             refreshTable();
         } else {
             JOptionPane.showMessageDialog(this, "Nothing to undo");
-        }
-    }
-
-    /** Returns the text for the Status column. */
-    private String getStatus(Medicine m) {
-        if (m.isExpired()) {
-            return "Expired";
-        } else if (m.isLowStock() && m.isExpiringSoon()) {
-            return "Low Stock, Expiring Soon";
-        } else if (m.isLowStock()) {
-            return "Low Stock";
-        } else if (m.isExpiringSoon()) {
-            return "Expiring Soon";
-        } else {
-            return "In Stock";
         }
     }
 }
