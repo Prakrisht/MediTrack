@@ -59,6 +59,7 @@ public class MedicineListView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         deleteButton.addActionListener(e -> deleteSelected());
+        undoButton.addActionListener(e -> undoDelete());
         refreshTable();
     }
 
@@ -136,6 +137,15 @@ public class MedicineListView extends JFrame {
         if (answer == JOptionPane.YES_OPTION) {
             controller.deleteMedicine(id);
             refreshTable();
+        }
+    }
+
+    /** Brings back the last deleted medicine. */
+    private void undoDelete() {
+        if (controller.undoDelete()) {
+            refreshTable();
+        } else {
+            JOptionPane.showMessageDialog(this, "Nothing to undo");
         }
     }
 

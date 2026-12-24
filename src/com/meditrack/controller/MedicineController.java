@@ -3,12 +3,14 @@ package com.meditrack.controller;
 import com.meditrack.model.Medicine;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Stack;
 
 /** Manages the medicine records (CRUD). */
 public class MedicineController {
 
     private final List<Medicine> medicines = new ArrayList<>();
-
+    private final Stack<Medicine> deletedMedicines = new Stack<>();
+    
     /** Adds a medicine. Returns false if the ID is already used. */
     public boolean addMedicine(Medicine medicine) {
         if (findById(medicine.getId()) != null) {
@@ -56,6 +58,16 @@ public class MedicineController {
             return false;
         }
         medicines.remove(existing);
+        deletedMedicines.push(existing);
         return true;
     }
+
+    /** Restores the last deleted medicine. Returns false if there is none. */
+    public boolean undoDelete() {
+    if (deletedMedicines.isEmpty()) {
+        return false;
+    }
+    Medicine last = deletedMedicines.pop();
+    return addMedicine(last);
+}
 }
