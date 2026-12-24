@@ -62,6 +62,7 @@ public class MedicineListView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         addButton.addActionListener(e -> openAddForm());
+        editButton.addActionListener(e -> openEditForm());
         deleteButton.addActionListener(e -> deleteSelected());
         undoButton.addActionListener(e -> undoDelete());
         refreshTable();
@@ -130,7 +131,21 @@ public class MedicineListView extends JFrame {
 
     /** Opens the Add form, then refreshes the table when it closes. */
     private void openAddForm() {
-        MedicineFormView form = new MedicineFormView(this, controller, categoryController);
+        MedicineFormView form = new MedicineFormView(this, controller, categoryController, null);
+        form.setVisible(true);
+        refreshTable();
+    }
+
+    /** Opens the form filled in with the selected medicine. */
+    private void openEditForm() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a medicine first");
+            return;
+        }
+        String id = (String) tableModel.getValueAt(row, 0);
+        Medicine medicine = controller.findById(id);
+        MedicineFormView form = new MedicineFormView(this, controller, categoryController, medicine);
         form.setVisible(true);
         refreshTable();
     }

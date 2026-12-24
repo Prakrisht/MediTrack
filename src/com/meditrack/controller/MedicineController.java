@@ -33,7 +33,7 @@ public class MedicineController {
         double price = Validator.parsePrice(priceText);
         LocalDate expiry = Validator.parseExpiryDate(expiryText);
 
-        if (batchExists(name, batch)) {
+        if (batchExists(name, batch, null)) {
             throw new IllegalArgumentException("This medicine already has that batch number");
         }
 
@@ -42,10 +42,34 @@ public class MedicineController {
         addMedicine(medicine);
     }
 
-    /** Returns true if this medicine already has this batch number. */
-    private boolean batchExists(String name, String batch) {
+    /** Checks the form text, then updates the existing medicine. */
+    public void updateFromForm(Medicine existing, String nameText, String category,
+                               String batchText, String quantityText, String priceText,
+                               String expiryText, String description) {
+        String name = Validator.requireText(nameText, "Name");
+        String batch = Validator.requireText(batchText, "Batch number");
+        int quantity = Validator.parseQuantity(quantityText);
+        double price = Validator.parsePrice(priceText);
+
+        // only check the date if it was changed, so expired medicines can be edited
+        LocalDate expiry = existing.getExpiryDate();
+        if (!expiryText.trim().equals(expiry.toString())) {
+            expiry = Validator.parseExpiryDate(expiryText);
+        }
+
+        if (batchExists(name, batch, existing.getId())) {
+            throw new IllegalArgumentException("This medicine already has that batch number");
+        }
+
+        updateMedicine(new Medicine(existing.getId(), name, category, batch,
+                quantity, price, expiry, existing.getDateAdded(), description));
+    }
+
+    /** Returns true if this name and batch number are already used. Skips ignoreId. */
+    private boolean batchExists(String name, String batch, String ignoreId) {
         for (Medicine m : medicines) {
-            if (m.getName().equalsIgnoreCase(name)
+            if (!m.getId().equals(ignoreId)
+                    && m.getName().equalsIgnoreCase(name)
                     && m.getBatchNumber().equalsIgnoreCase(batch)) {
                 return true;
             }
