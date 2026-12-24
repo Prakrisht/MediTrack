@@ -1,0 +1,138 @@
+package com.meditrack.view;
+
+import com.meditrack.controller.MedicineController;
+import com.meditrack.model.Medicine;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
+/** Shows all medicines in a table. */
+public class MedicineListView extends JFrame {
+
+    private final MedicineController controller;
+    private final DefaultTableModel tableModel;
+    private final JTable table;
+
+    private final JTextField searchField = new JTextField(16);
+    private final JButton addButton = Theme.createButton("Add Medicine", Theme.BLUE);
+    private final JButton editButton = Theme.createButton("Edit", Theme.BLUE);
+    private final JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
+    private final JButton undoButton = Theme.createButton("Undo Delete", Theme.BLUE);
+
+    public MedicineListView(MedicineController controller) {
+        this.controller = controller;
+
+        String[] columns = {"ID", "Medicine Name", "Category", "Qty", "Price (Rs.)",
+            "Expiry Date", "Status"};
+        tableModel = new DefaultTableModel(columns, 0);
+        table = new JTable(tableModel);
+        styleTable();
+
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.getViewport().setBackground(Theme.BACKGROUND);
+
+        // the right side of the window: heading, table and buttons
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setBackground(Theme.BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        content.add(createTopPanel(), BorderLayout.NORTH);
+        content.add(scrollPane, BorderLayout.CENTER);
+        content.add(createButtonPanel(), BorderLayout.SOUTH);
+
+        add(new SideMenu("Inventory"), BorderLayout.WEST);
+        add(content, BorderLayout.CENTER);
+
+        setTitle("MediTrack - Medicine Inventory");
+        setSize(1080, 580);
+        setLocationRelativeTo(null);                   // centre of the screen
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        refreshTable();
+    }
+
+    /** Sets the fonts, colours and sizes of the table. */
+    private void styleTable() {
+        table.setDefaultEditor(Object.class, null);    // cells are read-only
+        table.setDefaultRenderer(Object.class, new CellRenderer());
+        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        table.setRowHeight(32);
+        table.setGridColor(Theme.LINE_GREY);
+
+        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
+        table.getTableHeader().setBackground(Theme.HEADER_GREY);
+        table.getTableHeader().setPreferredSize(new Dimension(0, 32));
+
+        table.getColumn("Medicine Name").setPreferredWidth(160);
+        table.getColumn("Qty").setPreferredWidth(50);
+        table.getColumn("Expiry Date").setPreferredWidth(105);
+        table.getColumn("Status").setPreferredWidth(190);
+    }
+
+    /** Creates the heading, with the search box on the right. */
+    private JPanel createTopPanel() {
+        JLabel title = new JLabel("Medicine Inventory");
+        title.setFont(new Font("SansSerif", Font.BOLD, 21));
+
+        JPanel searchPanel = new JPanel();
+        searchPanel.setBackground(Theme.BACKGROUND);
+        searchPanel.add(new JLabel("Search:"));
+        searchPanel.add(searchField);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Theme.BACKGROUND);
+        panel.add(title, BorderLayout.WEST);
+        panel.add(searchPanel, BorderLayout.EAST);
+        return panel;
+    }
+
+    /** Creates the row of buttons under the table. */
+    private JPanel createButtonPanel() {
+        JPanel buttons = new JPanel(new GridLayout(1, 4, 12, 0));   // 1 row, 4 equal columns
+        buttons.setBackground(Theme.BACKGROUND);
+        buttons.add(addButton);
+        buttons.add(editButton);
+        buttons.add(deleteButton);
+        buttons.add(undoButton);
+
+        // keeps the buttons on the left instead of stretching them
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Theme.BACKGROUND);
+        panel.add(buttons, BorderLayout.WEST);
+        return panel;
+    }
+
+    /** Clears the table and fills it again from the controller. */
+    private void refreshTable() {
+        tableModel.setRowCount(0);
+        for (Medicine m : controller.getAllMedicines()) {
+            String price = String.format("%.2f", m.getPrice());     // 5.0 becomes 5.00
+            tableModel.addRow(new Object[]{m.getId(), m.getName(), m.getCategory(),
+                    m.getQuantity(), price, m.getExpiryDate(), getStatus(m)});
+        }
+    }
+
+    /** Returns the text for the Status column. */
+    private String getStatus(Medicine m) {
+        if (m.isExpired()) {
+            return "Expired";
+        } else if (m.isLowStock() && m.isExpiringSoon()) {
+            return "Low Stock, Expiring Soon";
+        } else if (m.isLowStock()) {
+            return "Low Stock";
+        } else if (m.isExpiringSoon()) {
+            return "Expiring Soon";
+        } else {
+            return "In Stock";
+        }
+    }
+}

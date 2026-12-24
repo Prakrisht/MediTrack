@@ -1,0 +1,59 @@
+package com.meditrack.view;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+/** The blue menu on the left of every screen. */
+public class SideMenu extends JPanel {
+
+    private final String currentScreen;
+
+    /** currentScreen is the menu item to highlight, such as "Inventory". */
+    public SideMenu(String currentScreen) {
+        this.currentScreen = currentScreen;
+
+        setLayout(new BorderLayout());
+        setBackground(Theme.DARK_BLUE);
+        setPreferredSize(new Dimension(200, 0));       // 200 pixels wide
+        setBorder(BorderFactory.createEmptyBorder(18, 10, 14, 10));
+
+        JLabel title = new JLabel("MediTrack");
+        title.setFont(new Font("SansSerif", Font.BOLD, 22));
+        title.setForeground(Color.WHITE);
+
+        JLabel subtitle = new JLabel("Pharmacy Management");
+        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitle.setForeground(Color.WHITE);
+
+        // one column, with the items under each other
+        JPanel items = new JPanel(new GridLayout(0, 1, 0, 4));
+        items.setBackground(Theme.DARK_BLUE);
+        items.add(title);
+        items.add(subtitle);
+        items.add(createItem("Home"));
+        items.add(createItem("Dashboard"));
+        items.add(createItem("Inventory"));
+        items.add(createItem("Categories"));
+
+        add(items, BorderLayout.NORTH);
+        add(createItem("Log out"), BorderLayout.SOUTH);
+    }
+
+    /** Creates one menu item. The current screen is a brighter blue. */
+    private JButton createItem(String name) {
+        JButton item = Theme.createButton(name, Theme.DARK_BLUE);
+        item.setHorizontalAlignment(SwingConstants.LEFT);
+        if (name.equals(currentScreen)) {
+            item.setBackground(Theme.BLUE);
+        }
+        return item;
+    }
+}
