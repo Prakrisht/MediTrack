@@ -1,5 +1,6 @@
 package com.meditrack.view;
 
+import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
 import com.meditrack.model.Medicine;
 import java.awt.BorderLayout;
@@ -21,6 +22,7 @@ import javax.swing.table.DefaultTableModel;
 public class MedicineListView extends JFrame {
 
     private final MedicineController controller;
+    private final CategoryController categoryController;
     private final DefaultTableModel tableModel;
     private final JTable table;
 
@@ -30,8 +32,9 @@ public class MedicineListView extends JFrame {
     private final JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
     private final JButton undoButton = Theme.createButton("Undo Delete", Theme.BLUE);
 
-    public MedicineListView(MedicineController controller) {
+    public MedicineListView(MedicineController controller, CategoryController categoryController) {
         this.controller = controller;
+        this.categoryController = categoryController;
 
         String[] columns = {"ID", "Medicine Name", "Category", "Qty", "Price (Rs.)",
             "Expiry Date", "Status"};
@@ -58,6 +61,7 @@ public class MedicineListView extends JFrame {
         setLocationRelativeTo(null);                   // centre of the screen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        addButton.addActionListener(e -> openAddForm());
         deleteButton.addActionListener(e -> deleteSelected());
         undoButton.addActionListener(e -> undoDelete());
         refreshTable();
@@ -122,6 +126,13 @@ public class MedicineListView extends JFrame {
             tableModel.addRow(new Object[]{m.getId(), m.getName(), m.getCategory(),
                     m.getQuantity(), price, m.getExpiryDate(), getStatus(m)});
         }
+    }
+
+    /** Opens the Add form, then refreshes the table when it closes. */
+    private void openAddForm() {
+        MedicineFormView form = new MedicineFormView(this, controller, categoryController);
+        form.setVisible(true);
+        refreshTable();
     }
 
     /** Deletes the selected medicine after asking the user to confirm. */

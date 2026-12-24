@@ -1,6 +1,8 @@
 package com.meditrack.controller;
 
 import com.meditrack.model.Medicine;
+import com.meditrack.util.Validator;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
@@ -10,7 +12,8 @@ public class MedicineController {
 
     private final List<Medicine> medicines = new ArrayList<>();
     private final Stack<Medicine> deletedMedicines = new Stack<>();
-    
+    private int nextNumber = 1;
+
     /** Adds a medicine. Returns false if the ID is already used. */
     public boolean addMedicine(Medicine medicine) {
         if (findById(medicine.getId()) != null) {
@@ -18,6 +21,43 @@ public class MedicineController {
         }
         medicines.add(medicine);
         return true;
+    }
+
+    /** Checks the form text, then creates and adds the medicine. */
+    public void addFromForm(String nameText, String category, String batchText,
+                            String quantityText, String priceText,
+                            String expiryText, String description) {
+        String name = Validator.requireText(nameText, "Name");
+        String batch = Validator.requireText(batchText, "Batch number");
+        int quantity = Validator.parseQuantity(quantityText);
+        double price = Validator.parsePrice(priceText);
+        LocalDate expiry = Validator.parseExpiryDate(expiryText);
+
+        if (batchExists(name, batch)) {
+            throw new IllegalArgumentException("This medicine already has that batch number");
+        }
+
+        Medicine medicine = new Medicine(createId(), name, category, batch,
+                quantity, price, expiry, LocalDate.now(), description);
+        addMedicine(medicine);
+    }
+
+    /** Returns true if this medicine already has this batch number. */
+    private boolean batchExists(String name, String batch) {
+        for (Medicine m : medicines) {
+            if (m.getName().equalsIgnoreCase(name)
+                    && m.getBatchNumber().equalsIgnoreCase(batch)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Creates the next ID, such as M006. IDs are never used twice. */
+    public String createId() {
+        String id = String.format("M%03d", nextNumber);     // 6 becomes M006
+        nextNumber++;
+        return id;
     }
 
     /** Returns the matching medicine, or null if there is none. */
@@ -64,10 +104,10 @@ public class MedicineController {
 
     /** Restores the last deleted medicine. Returns false if there is none. */
     public boolean undoDelete() {
-    if (deletedMedicines.isEmpty()) {
-        return false;
+        if (deletedMedicines.isEmpty()) {
+            return false;
+        }
+        Medicine last = deletedMedicines.pop();
+        return addMedicine(last);
     }
-    Medicine last = deletedMedicines.pop();
-    return addMedicine(last);
-}
 }
