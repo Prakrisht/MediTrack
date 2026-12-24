@@ -2,10 +2,13 @@ package com.meditrack.view;
 
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
 
-/** The colours and button style used on every screen. */
+/** The colours, buttons and cards used on every screen. */
 public class Theme {
 
     public static final Color DARK_BLUE = new Color(10, 36, 99);
@@ -27,5 +30,18 @@ public class Theme {
         button.setBorder(BorderFactory.createEmptyBorder(10, 18, 10, 18));   // space around the text
         button.setFocusPainted(false);                 // no outline around the text
         return button;
+    }
+
+    /** Creates a white box with a big number and a label. */
+    public static JPanel createCard(String label, String value) {
+        JLabel number = new JLabel(value);
+        number.setFont(new Font("SansSerif", Font.BOLD, 26));
+
+        JPanel card = new JPanel(new GridLayout(2, 1, 0, 4));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        card.add(number);
+        card.add(new JLabel(label));
+        return card;
     }
 }

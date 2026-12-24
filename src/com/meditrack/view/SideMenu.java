@@ -1,5 +1,7 @@
 package com.meditrack.view;
 
+import com.meditrack.controller.CategoryController;
+import com.meditrack.controller.MedicineController;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -7,7 +9,9 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -15,10 +19,17 @@ import javax.swing.SwingConstants;
 public class SideMenu extends JPanel {
 
     private final String currentScreen;
+    private final JFrame screen;                   // the window this menu is in
+    private final MedicineController controller;
+    private final CategoryController categoryController;
 
     /** currentScreen is the menu item to highlight, such as "Inventory". */
-    public SideMenu(String currentScreen) {
+    public SideMenu(String currentScreen, JFrame screen, MedicineController controller,
+                    CategoryController categoryController) {
         this.currentScreen = currentScreen;
+        this.screen = screen;
+        this.controller = controller;
+        this.categoryController = categoryController;
 
         setLayout(new BorderLayout());
         setBackground(Theme.DARK_BLUE);
@@ -54,6 +65,25 @@ public class SideMenu extends JPanel {
         if (name.equals(currentScreen)) {
             item.setBackground(Theme.BLUE);
         }
+        item.addActionListener(e -> open(name));
         return item;
+    }
+
+    /** Opens the chosen screen and closes this one. */
+    private void open(String name) {
+        if (name.equals(currentScreen)) {
+            return;
+        }
+        if (name.equals("Home")) {
+            new HomeView(controller, categoryController).setVisible(true);
+        } else if (name.equals("Inventory")) {
+            new MedicineListView(controller, categoryController).setVisible(true);
+        } else if (name.equals("Categories")) {
+            new CategoryView(controller, categoryController).setVisible(true);
+        } else {
+            JOptionPane.showMessageDialog(screen, name + " is not ready yet");
+            return;
+        }
+        screen.dispose();
     }
 }

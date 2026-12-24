@@ -4,7 +4,7 @@ import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
 import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
-import com.meditrack.view.MedicineListView;
+import com.meditrack.view.HomeView;
 import java.time.LocalDate;
 import javax.swing.SwingUtilities;
 
@@ -16,13 +16,13 @@ public class MediTrack {
         addSampleMedicines(controller);
 
         CategoryController categoryController = new CategoryController();
-        categoryController.addCategory(new Category("C001", "Tablet"));
-        categoryController.addCategory(new Category("C002", "Capsule"));
-        categoryController.addCategory(new Category("C003", "Syrup"));
-        categoryController.addCategory(new Category("C004", "Ointment"));
+        categoryController.addCategory(new Category(categoryController.createId(), "Tablet"));
+        categoryController.addCategory(new Category(categoryController.createId(), "Capsule"));
+        categoryController.addCategory(new Category(categoryController.createId(), "Syrup"));
+        categoryController.addCategory(new Category(categoryController.createId(), "Ointment"));
 
         SwingUtilities.invokeLater(() ->
-                new MedicineListView(controller, categoryController).setVisible(true));
+                new HomeView(controller, categoryController).setVisible(true));
     }
 
     /** Adds five medicines so the table isn't empty. */

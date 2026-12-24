@@ -8,6 +8,14 @@ import java.util.List;
 public class CategoryController {
 
     private final List<Category> categories = new ArrayList<>();
+    private int nextNumber = 1;
+
+    /** Creates the next ID, such as C005. IDs are never used twice. */
+    public String createId() {
+        String id = String.format("C%03d", nextNumber);     // 5 becomes C005
+        nextNumber++;
+        return id;
+    }
 
     /** Returns the category with this ID, or null if there is none. */
     public Category findById(String id) {
@@ -69,4 +77,4 @@ public class CategoryController {
     public List<Category> getAllCategories() {
         return new ArrayList<>(categories);
     }
-}  
+}

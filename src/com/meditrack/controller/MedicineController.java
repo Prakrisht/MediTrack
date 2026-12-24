@@ -99,6 +99,39 @@ public class MedicineController {
         return new ArrayList<>(medicines);
     }
 
+    /** Returns how many medicines are in this category. */
+    public int countByCategory(String categoryName) {
+        int count = 0;
+        for (Medicine m : medicines) {
+            if (m.getCategory().equalsIgnoreCase(categoryName)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Returns how many medicines are low on stock. */
+    public int countLowStock() {
+        int count = 0;
+        for (Medicine m : medicines) {
+            if (m.isLowStock()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Returns how many medicines expire within 30 days. */
+    public int countExpiringSoon() {
+        int count = 0;
+        for (Medicine m : medicines) {
+            if (m.isExpiringSoon()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     /** Updates a medicine. Returns false if the ID isn't found. */
     public boolean updateMedicine(Medicine updated) {
         Medicine existing = findById(updated.getId());

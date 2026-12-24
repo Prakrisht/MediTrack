@@ -53,7 +53,7 @@ public class MedicineListView extends JFrame {
         content.add(scrollPane, BorderLayout.CENTER);
         content.add(createButtonPanel(), BorderLayout.SOUTH);
 
-        add(new SideMenu("Inventory"), BorderLayout.WEST);
+        add(new SideMenu("Inventory", this, controller, categoryController), BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
 
         setTitle("MediTrack - Medicine Inventory");
