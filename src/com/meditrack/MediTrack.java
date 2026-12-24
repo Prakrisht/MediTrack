@@ -20,7 +20,7 @@ public class MediTrack {
     private static void addSampleMedicines(MedicineController controller) {
         LocalDate today = LocalDate.now();
 
-        // low stock
+        // low stock and expiring soon
         controller.addMedicine(new Medicine("M001", "Paracetamol 500mg", "Tablet", "B-1024",
                 8, 5.00, today.plusDays(20), today, "Pain and fever"));
         controller.addMedicine(new Medicine("M002", "Amoxicillin 250mg", "Capsule", "B-2210",

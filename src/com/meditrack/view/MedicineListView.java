@@ -10,6 +10,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -57,6 +58,7 @@ public class MedicineListView extends JFrame {
         setLocationRelativeTo(null);                   // centre of the screen
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
+        deleteButton.addActionListener(e -> deleteSelected());
         refreshTable();
     }
 
@@ -118,6 +120,22 @@ public class MedicineListView extends JFrame {
             String price = String.format("%.2f", m.getPrice());     // 5.0 becomes 5.00
             tableModel.addRow(new Object[]{m.getId(), m.getName(), m.getCategory(),
                     m.getQuantity(), price, m.getExpiryDate(), getStatus(m)});
+        }
+    }
+
+    /** Deletes the selected medicine after asking the user to confirm. */
+    private void deleteSelected() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a medicine first");
+            return;
+        }
+        String id = (String) tableModel.getValueAt(row, 0);
+        int answer = JOptionPane.showConfirmDialog(this, "Delete " + id + "?",
+                "Confirm delete", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            controller.deleteMedicine(id);
+            refreshTable();
         }
     }
 
