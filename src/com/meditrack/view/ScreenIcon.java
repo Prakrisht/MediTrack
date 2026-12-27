@@ -76,6 +76,20 @@ public class ScreenIcon implements Icon {
             g2.drawOval(2, 2, 20, 20);
             g2.drawLine(12, 7, 12, 17);
             g2.drawLine(7, 12, 17, 12);
+        } else if (type.equals("pencil")) {
+            g2.drawPolygon(new int[]{3, 4, 17, 21, 8}, new int[]{21, 16, 3, 7, 20}, 5);
+            g2.drawLine(14, 6, 18, 10);
+        } else if (type.equals("trash")) {
+            g2.drawLine(3, 6, 21, 6);                  // lid
+            g2.drawRect(9, 2, 6, 4);                   // handle
+            g2.drawRect(5, 6, 14, 16);
+            g2.drawLine(10, 11, 10, 17);
+            g2.drawLine(14, 11, 14, 17);
+        } else if (type.equals("list")) {
+            for (int line = 5; line <= 19; line += 7) {   // three lines, each with a dot
+                g2.fillRect(2, line - 1, 3, 3);
+                g2.drawLine(9, line, 22, line);
+            }
         }
         g2.dispose();
     }
