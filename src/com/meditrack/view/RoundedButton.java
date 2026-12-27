@@ -1,5 +1,6 @@
 package com.meditrack.view;
 
+import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -22,6 +23,10 @@ public class RoundedButton extends JButton {
                 RenderingHints.VALUE_ANTIALIAS_ON);    // smooth edges
         g2.setColor(getBackground());
         g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
+        if (getBackground().equals(Color.WHITE)) {     // white buttons get a blue outline
+            g2.setColor(Theme.BLUE);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+        }
         super.paintComponent(g);                       // draws the text on top
     }
 }

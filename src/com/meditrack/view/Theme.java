@@ -19,6 +19,7 @@ public class Theme {
     public static final Color DARK_BLUE = new Color(10, 36, 99);
     public static final Color BLUE = new Color(25, 103, 210);
     public static final Color LIGHT_BLUE = new Color(224, 235, 252);
+    public static final Color WELCOME_BLUE = new Color(207, 225, 253);
     public static final Color BACKGROUND = new Color(240, 242, 247);
     public static final Color HEADER_GREY = new Color(226, 229, 235);
     public static final Color LINE_GREY = new Color(214, 219, 228);
