@@ -18,6 +18,7 @@ public class MedicineController {
 
     private final List<Medicine> medicines = FileHandler.load(FILE_NAME);
     private final Stack<Medicine> deletedMedicines = new Stack<>();
+    private final Stack<Integer> deletedPositions = new Stack<>();   // where each one was
     private int nextNumber = 1;
 
     /** Continues the IDs after the highest one in the file. */
@@ -233,8 +234,9 @@ public class MedicineController {
         if (existing == null) {
             return false;
         }
-        medicines.remove(existing);
+        deletedPositions.push(medicines.indexOf(existing));
         deletedMedicines.push(existing);
+        medicines.remove(existing);
         save();
         return true;
     }
@@ -272,6 +274,8 @@ public class MedicineController {
         }
         last.setCategory(category.getName());          // in case it was added back as "syrup"
         deletedMedicines.pop();
-        return addMedicine(last);
+        medicines.add(deletedPositions.pop(), last);   // back in its old place
+        save();
+        return true;
     }
 }
