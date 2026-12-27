@@ -95,6 +95,10 @@ public class MedicineFormView extends JDialog {
 
     /** Sends the text to the controller. Shows a message if something is wrong. */
     private void save() {
+        if (categoryBox.getSelectedItem() == null) {   // every category was deleted
+            JOptionPane.showMessageDialog(this, "Please add a category first");
+            return;
+        }
         try {
             if (medicine == null) {
                 controller.addFromForm(nameField.getText(),
