@@ -9,6 +9,7 @@ import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -26,7 +27,17 @@ public class MedicineListView extends JFrame {
     private final DefaultTableModel tableModel;
     private final JTable table;
 
+    // search and sort controls (they start working in Milestone 2)
+    private final JComboBox<String> searchBox = new JComboBox<>(
+            new String[]{"Name", "Description", "Expiry Date"});
     private final JTextField searchField = new JTextField(16);
+    private final JButton searchButton = Theme.createButton("Search", Theme.DARK_BLUE);
+    private final JComboBox<String> sortBox = new JComboBox<>(
+            new String[]{"Price", "Quantity", "Expiry Date"});
+    private final JComboBox<String> orderBox = new JComboBox<>(
+            new String[]{"Ascending", "Descending"});
+    private final JButton sortButton = Theme.createButton("Sort", Theme.DARK_BLUE);
+
     private final JButton addButton = Theme.createButton("Add Medicine", Theme.BLUE);
     private final JButton editButton = Theme.createButton("Edit", Theme.BLUE);
     private final JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
@@ -86,20 +97,38 @@ public class MedicineListView extends JFrame {
         table.getColumn("Status").setPreferredWidth(190);
     }
 
-    /** Creates the heading, with the search box on the right. */
+    /** Creates the heading, with the search and sort panel under it. */
     private JPanel createTopPanel() {
         JLabel title = new JLabel("Medicine Inventory");
         title.setFont(new Font("SansSerif", Font.BOLD, 21));
 
-        JPanel searchPanel = new JPanel();
-        searchPanel.setBackground(Theme.BACKGROUND);
-        searchPanel.add(new JLabel("Search:"));
-        searchPanel.add(searchField);
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.setBackground(Theme.BACKGROUND);
+        panel.add(title, BorderLayout.NORTH);
+        panel.add(createSearchSortPanel(), BorderLayout.CENTER);
+        return panel;
+    }
+
+    /** Creates the search controls on the left and the sort controls on the right. */
+    private JPanel createSearchSortPanel() {
+        JPanel search = new JPanel();
+        search.setBackground(Theme.BACKGROUND);
+        search.add(new JLabel("Search by"));
+        search.add(searchBox);
+        search.add(searchField);
+        search.add(searchButton);
+
+        JPanel sort = new JPanel();
+        sort.setBackground(Theme.BACKGROUND);
+        sort.add(new JLabel("Sort by"));
+        sort.add(sortBox);
+        sort.add(orderBox);
+        sort.add(sortButton);
 
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Theme.BACKGROUND);
-        panel.add(title, BorderLayout.WEST);
-        panel.add(searchPanel, BorderLayout.EAST);
+        panel.add(search, BorderLayout.WEST);
+        panel.add(sort, BorderLayout.EAST);
         return panel;
     }
 
@@ -168,10 +197,14 @@ public class MedicineListView extends JFrame {
 
     /** Brings back the last deleted medicine. */
     private void undoDelete() {
-        if (controller.undoDelete()) {
-            refreshTable();
-        } else {
-            JOptionPane.showMessageDialog(this, "Nothing to undo");
+        try {
+            if (controller.undoDelete()) {
+                refreshTable();
+            } else {
+                JOptionPane.showMessageDialog(this, "Nothing to undo");
+            }
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
         }
     }
 }

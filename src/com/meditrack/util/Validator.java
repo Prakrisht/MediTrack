@@ -36,7 +36,7 @@ public class Validator {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Price must be a number, e.g. 25.50");
         }
-        if (price <= 0) {
+        if (!Double.isFinite(price) || price <= 0) {   // isFinite rejects "NaN"
             throw new IllegalArgumentException("Price must be a number above 0");
         }
         return price;

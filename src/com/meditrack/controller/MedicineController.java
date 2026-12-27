@@ -1,6 +1,7 @@
 package com.meditrack.controller;
 
 import com.meditrack.model.Medicine;
+import com.meditrack.util.FileHandler;
 import com.meditrack.util.Validator;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -12,9 +13,24 @@ import java.util.Stack;
 /** Manages the medicine records (CRUD). */
 public class MedicineController {
 
-    private final List<Medicine> medicines = new ArrayList<>();
+    private static final String FILE_NAME = "medicines.dat";
+
+    private final List<Medicine> medicines = FileHandler.load(FILE_NAME);
     private final Stack<Medicine> deletedMedicines = new Stack<>();
     private int nextNumber = 1;
+
+    /** Continues the IDs after the highest one in the file. */
+    public MedicineController() {
+        for (Medicine m : medicines) {
+            int number = Integer.parseInt(m.getId().substring(1));     // M012 becomes 12
+            nextNumber = Math.max(nextNumber, number + 1);
+        }
+    }
+
+    /** Writes the medicines to the file. Called after every change. */
+    private void save() {
+        FileHandler.save(FILE_NAME, medicines);
+    }
 
     /** Adds a medicine. Returns false if the ID is already used. */
     public boolean addMedicine(Medicine medicine) {
@@ -22,6 +38,7 @@ public class MedicineController {
             return false;
         }
         medicines.add(medicine);
+        save();
         return true;
     }
 
@@ -79,7 +96,7 @@ public class MedicineController {
         return false;
     }
 
-    /** Creates the next ID, such as M006. IDs are never used twice. */
+    /** Creates the next ID, such as M006. */
     public String createId() {
         String id = String.format("M%03d", nextNumber);     // 6 becomes M006
         nextNumber++;
@@ -205,6 +222,7 @@ public class MedicineController {
         existing.setPrice(updated.getPrice());
         existing.setExpiryDate(updated.getExpiryDate());
         existing.setDescription(updated.getDescription());
+        save();
         return true;
     }
 
@@ -216,7 +234,24 @@ public class MedicineController {
         }
         medicines.remove(existing);
         deletedMedicines.push(existing);
+        save();
         return true;
+    }
+
+    /** Gives every medicine in a renamed category the new category name. */
+    public void renameCategoryInMedicines(String oldName, String newName) {
+        for (Medicine m : medicines) {
+            if (m.getCategory().equalsIgnoreCase(oldName)) {
+                m.setCategory(newName);
+            }
+        }
+        // deleted medicines too, because Undo can bring them back
+        for (Medicine m : deletedMedicines) {
+            if (m.getCategory().equalsIgnoreCase(oldName)) {
+                m.setCategory(newName);
+            }
+        }
+        save();
     }
 
     /** Restores the last deleted medicine. Returns false if there is none. */
@@ -224,7 +259,12 @@ public class MedicineController {
         if (deletedMedicines.isEmpty()) {
             return false;
         }
-        Medicine last = deletedMedicines.pop();
+        Medicine last = deletedMedicines.peek();       // look at it, but don't remove it yet
+        if (batchExists(last.getName(), last.getBatchNumber(), null)) {
+            throw new IllegalArgumentException("Cannot undo: " + last.getName()
+                    + " with batch " + last.getBatchNumber() + " is already in the list");
+        }
+        deletedMedicines.pop();
         return addMedicine(last);
     }
 }

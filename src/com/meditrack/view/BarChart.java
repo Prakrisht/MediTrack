@@ -52,7 +52,7 @@ public class BarChart extends JPanel {
 
             g2.setColor(Color.DARK_GRAY);
             drawCentred(g2, String.format("%.0f", values[i]), middle, bottom - height - 6);
-            drawCentred(g2, labels[i], middle, bottom + 18);
+            drawCentred(g2, labels[i], middle, bottom + 18); 
         }
 
         g2.setColor(Theme.LINE_GREY);

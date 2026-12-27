@@ -1,17 +1,18 @@
 package com.meditrack.controller;
 
 import com.meditrack.model.User;
+import com.meditrack.util.FileHandler;
 import com.meditrack.util.Validator;
-import java.util.ArrayList;
 import java.util.List;
 
 /** Manages the accounts: register and log in. */
 public class UserController {
 
+    private static final String FILE_NAME = "users.dat";
     private static final int MIN_PASSWORD_LENGTH = 6;
 
     // static, so accounts are still there after logging out
-    private static final List<User> users = new ArrayList<>();
+    private static final List<User> users = FileHandler.load(FILE_NAME);
 
     /** Returns the user with this username, or null if there is none. */
     public User findByUsername(String username) {
@@ -45,5 +46,6 @@ public class UserController {
         }
 
         users.add(new User(name, newUsername, password));
+        FileHandler.save(FILE_NAME, users);
     }
 }

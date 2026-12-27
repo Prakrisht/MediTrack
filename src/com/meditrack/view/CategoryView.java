@@ -27,6 +27,7 @@ public class CategoryView extends JFrame {
     private final JTable table;
 
     private final JButton addButton = Theme.createButton("Add", Theme.BLUE);
+    private final JButton renameButton = Theme.createButton("Rename", Theme.BLUE);
     private final JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
 
     public CategoryView(MedicineController controller, CategoryController categoryController) {
@@ -61,6 +62,7 @@ public class CategoryView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         addButton.addActionListener(e -> addCategory());
+        renameButton.addActionListener(e -> renameSelected());
         deleteButton.addActionListener(e -> deleteSelected());
         refreshTable();
     }
@@ -80,9 +82,10 @@ public class CategoryView extends JFrame {
 
     /** Creates the row of buttons under the table. */
     private JPanel createButtonPanel() {
-        JPanel buttons = new JPanel(new GridLayout(1, 2, 12, 0));   // 1 row, 2 equal columns
+        JPanel buttons = new JPanel(new GridLayout(1, 3, 12, 0));   // 1 row, 3 equal columns
         buttons.setBackground(Theme.BACKGROUND);
         buttons.add(addButton);
+        buttons.add(renameButton);
         buttons.add(deleteButton);
 
         // keeps the buttons on the left instead of stretching them
@@ -115,6 +118,32 @@ public class CategoryView extends JFrame {
             }
             categoryController.addCategory(new Category(categoryController.createId(), name));
             refreshTable();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    /** Asks for a new name, then renames the category and updates its medicines. */
+    private void renameSelected() {
+        int row = table.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a category first");
+            return;
+        }
+        String id = (String) tableModel.getValueAt(row, 0);
+        String oldName = (String) tableModel.getValueAt(row, 1);
+        String text = JOptionPane.showInputDialog(this, "New name:", oldName);
+        if (text == null) {                            // the user pressed Cancel
+            return;
+        }
+        try {
+            String newName = Validator.requireText(text, "Category name");
+            if (categoryController.renameCategory(id, newName)) {
+                controller.renameCategoryInMedicines(oldName, newName);
+                refreshTable();
+            } else {
+                JOptionPane.showMessageDialog(this, "This category already exists");
+            }
         } catch (IllegalArgumentException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }

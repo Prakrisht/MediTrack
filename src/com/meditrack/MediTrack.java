@@ -5,6 +5,7 @@ import com.meditrack.controller.MedicineController;
 import com.meditrack.controller.UserController;
 import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
+import com.meditrack.util.FileHandler;
 import com.meditrack.view.LoginView;
 import java.time.LocalDate;
 import javax.swing.SwingUtilities;
@@ -13,20 +14,27 @@ import javax.swing.SwingUtilities;
 public class MediTrack {
 
     public static void main(String[] args) {
+        boolean firstRun = FileHandler.isFirstRun();   // check before anything is saved
+
         MedicineController controller = new MedicineController();
-        addSampleMedicines(controller);
-
         CategoryController categoryController = new CategoryController();
-        categoryController.addCategory(new Category(categoryController.createId(), "Tablet"));
-        categoryController.addCategory(new Category(categoryController.createId(), "Capsule"));
-        categoryController.addCategory(new Category(categoryController.createId(), "Syrup"));
-        categoryController.addCategory(new Category(categoryController.createId(), "Ointment"));
-
-        // a made-up account for testing
-        new UserController().register("Test Admin", "admin", "test123", "test123");
+        if (firstRun) {
+            addSampleMedicines(controller);
+            addSampleCategories(categoryController);
+            // a made-up account for testing
+            new UserController().register("Test Admin", "admin", "test123", "test123");
+        }
 
         SwingUtilities.invokeLater(() ->
                 new LoginView(controller, categoryController).setVisible(true));
+    }
+
+    /** Adds the four starting categories. */
+    private static void addSampleCategories(CategoryController controller) {
+        controller.addCategory(new Category(controller.createId(), "Tablet"));
+        controller.addCategory(new Category(controller.createId(), "Capsule"));
+        controller.addCategory(new Category(controller.createId(), "Syrup"));
+        controller.addCategory(new Category(controller.createId(), "Ointment"));
     }
 
     /** Adds ten sample medicines, from the oldest to the newest. */

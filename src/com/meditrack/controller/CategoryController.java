@@ -1,16 +1,32 @@
 package com.meditrack.controller;
 
 import com.meditrack.model.Category;
+import com.meditrack.util.FileHandler;
 import java.util.ArrayList;
 import java.util.List;
 
 /** Manages the medicine categories. */
 public class CategoryController {
 
-    private final List<Category> categories = new ArrayList<>();
+    private static final String FILE_NAME = "categories.dat";
+
+    private final List<Category> categories = FileHandler.load(FILE_NAME);
     private int nextNumber = 1;
 
-    /** Creates the next ID, such as C005. IDs are never used twice. */
+    /** Continues the IDs after the highest one in the file. */
+    public CategoryController() {
+        for (Category c : categories) {
+            int number = Integer.parseInt(c.getId().substring(1));     // C005 becomes 5
+            nextNumber = Math.max(nextNumber, number + 1);
+        }
+    }
+
+    /** Writes the categories to the file. Called after every change. */
+    private void save() {
+        FileHandler.save(FILE_NAME, categories);
+    }
+
+    /** Creates the next ID, such as C005. */
     public String createId() {
         String id = String.format("C%03d", nextNumber);     // 5 becomes C005
         nextNumber++;
@@ -46,6 +62,7 @@ public class CategoryController {
             return false;
         }
         categories.add(category);
+        save();
         return true;
     }
 
@@ -60,6 +77,7 @@ public class CategoryController {
             return false;
         }
         existing.setName(newName);
+        save();
         return true;
     }
 
@@ -70,6 +88,7 @@ public class CategoryController {
             return false;
         }
         categories.remove(existing);
+        save();
         return true;
     }
 

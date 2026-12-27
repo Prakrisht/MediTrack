@@ -1,9 +1,12 @@
 package com.meditrack.model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 /** Represents one medicine record in stock. */
-public class Medicine {
+public class Medicine implements Serializable {   // so it can be saved to a file
+
+    private static final long serialVersionUID = 1L;
 
     public static final int LOW_STOCK_LIMIT = 10;
     public static final int EXPIRING_SOON_DAYS = 30;

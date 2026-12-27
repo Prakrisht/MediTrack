@@ -1,7 +1,11 @@
 package com.meditrack.model;
 
+import java.io.Serializable;
+
 /** Represents one medicine category, such as Tablet or Syrup. */
-public class Category {
+public class Category implements Serializable {   // so it can be saved to a file
+
+    private static final long serialVersionUID = 1L;
 
     private final String id;   // never changes after creation
     private String name;
