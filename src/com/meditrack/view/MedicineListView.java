@@ -198,7 +198,7 @@ public class MedicineListView extends JFrame {
     /** Brings back the last deleted medicine. */
     private void undoDelete() {
         try {
-            if (controller.undoDelete()) {
+            if (controller.undoDelete(categoryController)) {
                 refreshTable();
             } else {
                 JOptionPane.showMessageDialog(this, "Nothing to undo");

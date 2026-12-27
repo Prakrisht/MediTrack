@@ -1,5 +1,6 @@
 package com.meditrack.controller;
 
+import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
 import com.meditrack.util.FileHandler;
 import com.meditrack.util.Validator;
@@ -255,7 +256,7 @@ public class MedicineController {
     }
 
     /** Restores the last deleted medicine. Returns false if there is none. */
-    public boolean undoDelete() {
+    public boolean undoDelete(CategoryController categoryController) {
         if (deletedMedicines.isEmpty()) {
             return false;
         }
@@ -264,6 +265,12 @@ public class MedicineController {
             throw new IllegalArgumentException("Cannot undo: " + last.getName()
                     + " with batch " + last.getBatchNumber() + " is already in the list");
         }
+        Category category = categoryController.findByName(last.getCategory());
+        if (category == null) {
+            throw new IllegalArgumentException("Cannot undo: add the category "
+                    + last.getCategory() + " again first");
+        }
+        last.setCategory(category.getName());          // in case it was added back as "syrup"
         deletedMedicines.pop();
         return addMedicine(last);
     }
