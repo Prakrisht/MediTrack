@@ -2,6 +2,7 @@ package com.meditrack.view;
 
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
+import com.meditrack.controller.UserController;
 import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
 import com.meditrack.util.Validator;
@@ -181,9 +182,11 @@ public class CategoryView extends JFrame {
     private JPanel createButtonPanel() {
         JPanel buttons = new JPanel(new GridLayout(1, 4, 12, 0));   // 1 row, 4 equal columns
         buttons.setBackground(Theme.BACKGROUND);
-        buttons.add(addButton);
-        buttons.add(renameButton);
-        buttons.add(deleteButton);
+        if (UserController.isAdmin()) {                // staff can only view
+            buttons.add(addButton);
+            buttons.add(renameButton);
+            buttons.add(deleteButton);
+        }
         buttons.add(viewButton);
 
         // keeps the buttons on the right instead of stretching them

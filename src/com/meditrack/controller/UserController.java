@@ -13,6 +13,7 @@ public class UserController {
 
     // static, so accounts are still there after logging out
     private static final List<User> users = FileHandler.load(FILE_NAME);
+    private static User currentUser;   // the person who is logged in
 
     /** Returns the user with this username, or null if there is none. */
     public User findByUsername(String username) {
@@ -24,13 +25,27 @@ public class UserController {
         return null;
     }
 
-    /** Returns true if the user exists and the password is correct. */
+    /** Logs the user in. Returns false if the username or password is wrong. */
     public boolean login(String username, String password) {
         User user = findByUsername(username.trim());
-        return user != null && user.getPassword().equals(password);
+        if (user == null || !user.getPassword().equals(password)) {
+            return false;
+        }
+        currentUser = user;
+        return true;
     }
 
-    /** Checks the details, then adds the new user. */
+    /** Returns the person who is logged in. */
+    public static User getCurrentUser() {
+        return currentUser;
+    }
+
+    /** Returns true if the person who is logged in is an admin. */
+    public static boolean isAdmin() {
+        return currentUser != null && currentUser.isAdmin();
+    }
+
+    /** Checks the details, then adds the new user. The first account is the admin. */
     public void register(String fullName, String username, String password, String confirm) {
         String name = Validator.requireText(fullName, "Full name");
         String newUsername = Validator.requireText(username, "Username");
@@ -45,7 +60,11 @@ public class UserController {
             throw new IllegalArgumentException("The passwords do not match");
         }
 
-        users.add(new User(name, newUsername, password));
+        String role = User.STAFF;
+        if (users.isEmpty()) {
+            role = User.ADMIN;
+        }
+        users.add(new User(name, newUsername, password, role));
         FileHandler.save(FILE_NAME, users);
     }
 }

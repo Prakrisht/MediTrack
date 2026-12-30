@@ -2,6 +2,8 @@ package com.meditrack.view;
 
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
+import com.meditrack.controller.UserController;
+import com.meditrack.model.User;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -49,12 +51,34 @@ public class SideMenu extends JPanel {
         items.add(title);
         items.add(subtitle);
         items.add(createItem("Home"));
-        items.add(createItem("Dashboard"));
+        if (UserController.isAdmin()) {                // staff have no Dashboard
+            items.add(createItem("Dashboard"));
+        }
         items.add(createItem("Inventory"));
         items.add(createItem("Categories"));
 
         add(items, BorderLayout.NORTH);
-        add(createItem("Log out"), BorderLayout.SOUTH);
+        add(createBottomPanel(), BorderLayout.SOUTH);
+    }
+
+    /** Creates the name and role of the logged-in person, with Log out under them. */
+    private JPanel createBottomPanel() {
+        User user = UserController.getCurrentUser();
+
+        JLabel name = new JLabel(user.getFullName());
+        name.setFont(new Font("SansSerif", Font.BOLD, 14));
+        name.setForeground(Color.WHITE);
+
+        JLabel role = new JLabel("Role: " + user.getRole());
+        role.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        role.setForeground(Color.WHITE);
+
+        JPanel panel = new JPanel(new GridLayout(3, 1, 0, 4));
+        panel.setBackground(Theme.DARK_BLUE);
+        panel.add(name);
+        panel.add(role);
+        panel.add(createItem("Log out"));
+        return panel;
     }
 
     /** Creates one menu item. The current screen is a brighter blue. */

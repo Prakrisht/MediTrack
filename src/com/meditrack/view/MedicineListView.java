@@ -2,6 +2,7 @@ package com.meditrack.view;
 
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
+import com.meditrack.controller.UserController;
 import com.meditrack.model.Medicine;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -62,7 +63,9 @@ public class MedicineListView extends JFrame {
         content.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
         content.add(createTopPanel(), BorderLayout.NORTH);
         content.add(scrollPane, BorderLayout.CENTER);
-        content.add(createButtonPanel(), BorderLayout.SOUTH);
+        if (UserController.isAdmin()) {                // staff can only view
+            content.add(createButtonPanel(), BorderLayout.SOUTH);
+        }
 
         add(new SideMenu("Inventory", this, controller, categoryController), BorderLayout.WEST);
         add(content, BorderLayout.CENTER);

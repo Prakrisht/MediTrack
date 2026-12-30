@@ -2,6 +2,7 @@ package com.meditrack.view;
 
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
+import com.meditrack.controller.UserController;
 import com.meditrack.model.Medicine;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -124,9 +125,13 @@ public class HomeView extends JFrame {
 
         JPanel buttons = new JPanel(new GridLayout(1, 3, 18, 0));
         buttons.setBackground(Theme.BACKGROUND);
-        buttons.add(addButton);
+        if (UserController.isAdmin()) {
+            buttons.add(addButton);
+        }
         buttons.add(inventoryButton);
-        buttons.add(dashboardButton);
+        if (UserController.isAdmin()) {                // staff have no Dashboard
+            buttons.add(dashboardButton);
+        }
         return buttons;
     }
 
