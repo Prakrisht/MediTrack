@@ -23,7 +23,7 @@ public class MediTrack {
             addSampleMedicines(controller);
             addSampleCategories(categoryController);
             // a made-up account for testing
-            new UserController().register("Test Admin", "admin", "test123", "test123");
+            new UserController().register("Prakrisht", "admin", "test123", "test123");
         }
 
         Theme.setUp();                                 // colours and fonts, before any screen opens
