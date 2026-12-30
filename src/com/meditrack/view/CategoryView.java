@@ -7,7 +7,6 @@ import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
 import com.meditrack.util.Validator;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -19,8 +18,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
 /** Shows the categories on the left and the details of the selected one on the right. */
@@ -29,51 +26,48 @@ public class CategoryView extends JFrame {
     private final MedicineController controller;
     private final CategoryController categoryController;
 
-    // two tables with one column each
     private final DefaultTableModel categoryModel =
-            new DefaultTableModel(new String[]{"Categories"}, 0);
+            new DefaultTableModel(new String[]{"ID", "Category", "Medicines"}, 0);
     private final DefaultTableModel medicineModel =
-            new DefaultTableModel(new String[]{"Medicines in This Category"}, 0);
+            new DefaultTableModel(new String[]{"Medicine Name", "Qty", "Expiry Date", "Status"}, 0);
     private final JTable categoryTable = new JTable(categoryModel);
     private final JTable medicineTable = new JTable(medicineModel);
 
     private final JLabel totalsLabel = new JLabel();
-    private final JTextField idField = createField();
-    private final JTextField nameField = createField();
-    private final JTextField countField = createField();
+    private final JLabel nameLabel = Theme.createLabel(" ", Font.BOLD, 20, Theme.TEXT);
 
-    private final JButton addButton = createButton("Add Category", "plus", Theme.BLUE, Color.WHITE);
-    private final JButton renameButton =
-            createButton("Rename", "pencil", Theme.HEADER_GREY, Theme.DARK_BLUE);
-    private final JButton deleteButton =
-            createButton("Delete", "trash", Theme.HEADER_GREY, Theme.DARK_BLUE);
-    private final JButton viewButton =
-            createButton("View Medicines", "list", Theme.HEADER_GREY, Theme.DARK_BLUE);
+    private final JPanel totalsPanel = new JPanel(new GridLayout(1, 3, 10, 0));
+
+    private final JButton addButton = Theme.createMainButton("Add Category");
+    private final JButton renameButton = Theme.createButton("Rename");
+    private final JButton deleteButton = Theme.createButton("Delete");
+    private final JButton viewButton = Theme.createButton("View Medicines");
 
     public CategoryView(MedicineController controller, CategoryController categoryController) {
         this.controller = controller;
         this.categoryController = categoryController;
 
-        styleTable(categoryTable);
-        styleTable(medicineTable);
-        medicineTable.setRowSelectionAllowed(false);   // this list is only for reading
+        JScrollPane categoryPane = Theme.createTablePane(categoryTable);
+        categoryTable.setRowHeight(42);
+        categoryTable.setSelectionBackground(Theme.BLACK);   // black, like the menu
+        categoryTable.setSelectionForeground(Theme.WHITE);
+        categoryTable.getColumn("ID").setPreferredWidth(60);
+        categoryTable.getColumn("Category").setPreferredWidth(130);
+        categoryTable.getColumn("Medicines").setPreferredWidth(100);
 
-        JScrollPane categoryPane = new JScrollPane(categoryTable);
-        categoryPane.getViewport().setBackground(Color.WHITE);
-        categoryPane.setPreferredSize(new Dimension(320, 0));   // 320 pixels wide
+        JPanel listPanel = new RoundedPanel(new BorderLayout(), Theme.WHITE);
+        listPanel.setPreferredSize(new Dimension(300, 0));   // 300 pixels wide
+        listPanel.add(categoryPane, BorderLayout.CENTER);
 
-        JPanel middle = new JPanel(new BorderLayout(18, 0));
-        middle.setBackground(Theme.BACKGROUND);
-        middle.add(categoryPane, BorderLayout.WEST);
+        JPanel middle = new JPanel(new BorderLayout(12, 0));
+        middle.add(listPanel, BorderLayout.WEST);
         middle.add(createDetailsPanel(), BorderLayout.CENTER);
 
-        // the right side of the window: heading, the two halves and the buttons
+        // the right side of the window: heading, then the two halves
         JPanel content = new JPanel(new BorderLayout(0, 14));
-        content.setBackground(Theme.BACKGROUND);
-        content.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        content.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
         content.add(createTopPanel(), BorderLayout.NORTH);
         content.add(middle, BorderLayout.CENTER);
-        content.add(createButtonPanel(), BorderLayout.SOUTH);
 
         add(new SideMenu("Categories", this, controller, categoryController), BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
@@ -92,107 +86,44 @@ public class CategoryView extends JFrame {
         refreshList(0);
     }
 
-    /** Creates a text box that shows a detail but can't be typed in. */
-    private JTextField createField() {
-        JTextField field = new JTextField();
-        field.setEditable(false);
-        field.setBackground(Theme.BACKGROUND);
-        field.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.LIGHT_GRAY),
-                BorderFactory.createEmptyBorder(0, 10, 0, 10)));   // space around the text
-        return field;
-    }
-
-    /** Creates a button with an icon. */
-    private JButton createButton(String text, String icon, Color color, Color textColor) {
-        JButton button = Theme.createButton(text, color);
-        button.setForeground(textColor);
-        button.setIcon(new ScreenIcon(icon, textColor, 18));
-        button.setIconTextGap(10);
-        return button;
-    }
-
-    /** Sets the fonts, colours and sizes of a table. */
-    private void styleTable(JTable table) {
-        table.setDefaultEditor(Object.class, null);    // cells are read-only
-        table.setDefaultRenderer(Object.class, new CellRenderer());
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setSelectionBackground(Theme.WELCOME_BLUE);
-        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        table.setRowHeight(36);
-        table.setGridColor(Theme.LINE_GREY);
-
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
-        table.getTableHeader().setBackground(Theme.HEADER_GREY);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 36));
-    }
-
-    /** Creates the heading, with the totals under it. */
+    /** Creates the heading, with buttons on the right. */
     private JPanel createTopPanel() {
-        JLabel title = new JLabel("Categories Management");
-        title.setFont(new Font("SansSerif", Font.BOLD, 24));
-        title.setForeground(Theme.DARK_BLUE);
-        totalsLabel.setFont(new Font("SansSerif", Font.PLAIN, 15));
-
-        JPanel panel = new JPanel(new GridLayout(2, 1, 0, 4));
-        panel.setBackground(Theme.BACKGROUND);
-        panel.add(title);
-        panel.add(totalsLabel);
-        return panel;
-    }
-
-    /** Creates the right half: the three details, with the medicines under them. */
-    private JPanel createDetailsPanel() {
-        JLabel heading = new JLabel("Category Details");
-        heading.setFont(new Font("SansSerif", Font.BOLD, 18));
-        heading.setForeground(Theme.DARK_BLUE);
-
-        JPanel fields = new JPanel(new GridLayout(3, 2, 10, 10));   // 3 rows, 2 columns
-        fields.setOpaque(false);
-        fields.setPreferredSize(new Dimension(0, 116));
-        addDetail(fields, "ID:", idField);
-        addDetail(fields, "Name:", nameField);
-        addDetail(fields, "Number of medicine records:", countField);
-
-        JPanel top = new JPanel(new BorderLayout(0, 14));
-        top.setOpaque(false);
-        top.add(heading, BorderLayout.NORTH);
-        top.add(fields, BorderLayout.CENTER);
-
-        JScrollPane medicinePane = new JScrollPane(medicineTable);
-        medicinePane.getViewport().setBackground(Color.WHITE);
-
-        JPanel panel = new RoundedPanel(new BorderLayout(0, 18));
-        panel.setBorder(BorderFactory.createEmptyBorder(16, 20, 20, 20));
-        panel.add(top, BorderLayout.NORTH);
-        panel.add(medicinePane, BorderLayout.CENTER);
-        return panel;
-    }
-
-    /** Adds one label and its text box. */
-    private void addDetail(JPanel panel, String text, JTextField field) {
-        JLabel label = new JLabel(text);
-        label.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        panel.add(label);
-        panel.add(field);
-    }
-
-    /** Creates the row of buttons at the bottom. */
-    private JPanel createButtonPanel() {
-        JPanel buttons = new JPanel(new GridLayout(1, 4, 12, 0));   // 1 row, 4 equal columns
-        buttons.setBackground(Theme.BACKGROUND);
-        if (UserController.isAdmin()) {                // staff can only view
-            buttons.add(addButton);
-            buttons.add(renameButton);
-            buttons.add(deleteButton);
-        }
-        buttons.add(viewButton);
-
-        // keeps the buttons on the right instead of stretching them
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
-        panel.add(buttons, BorderLayout.EAST);
+        panel.add(Theme.createHeading("Categories", totalsLabel), BorderLayout.WEST);
+        if (UserController.isAdmin()) {                // staff can only view
+            panel.add(Theme.createButtonRow(viewButton, addButton), BorderLayout.EAST);
+        } else {
+            panel.add(Theme.createButtonRow(viewButton), BorderLayout.EAST);
+        }
+        return panel;
+    }
+
+    /** Creates the right half: the category's name and totals, with its medicines under it. */
+    private JPanel createDetailsPanel() {
+        medicineTable.setRowSelectionAllowed(false);   // this list is only for reading
+        JScrollPane medicinePane = Theme.createTablePane(medicineTable);
+        Theme.useColoredStatus(medicineTable, 36);     // 36 pixels high
+        medicineTable.getColumn("Medicine Name").setPreferredWidth(170);
+        medicineTable.getColumn("Qty").setPreferredWidth(50);
+        medicineTable.getColumn("Expiry Date").setPreferredWidth(100);
+        medicineTable.getColumn("Status").setPreferredWidth(215);
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);                          // shows the white behind it
+        top.add(nameLabel, BorderLayout.WEST);
+        if (UserController.isAdmin()) {
+            top.add(Theme.createButtonRow(renameButton, deleteButton), BorderLayout.EAST);
+        }
+
+        totalsPanel.setOpaque(false);
+        JPanel head = new JPanel(new BorderLayout(0, 10));
+        head.setOpaque(false);
+        head.add(top, BorderLayout.NORTH);
+        head.add(totalsPanel, BorderLayout.CENTER);
+
+        JPanel panel = new RoundedPanel(new BorderLayout(0, 10), Theme.WHITE);
+        panel.add(head, BorderLayout.NORTH);
+        panel.add(medicinePane, BorderLayout.CENTER);
         return panel;
     }
 
@@ -200,10 +131,11 @@ public class CategoryView extends JFrame {
     private void refreshList(int row) {
         categoryModel.setRowCount(0);
         for (Category c : categoryController.getAllCategories()) {
-            categoryModel.addRow(new Object[]{c.getId() + " - " + c.getName()});
+            categoryModel.addRow(new Object[]{c.getId(), c.getName(),
+                    controller.countByCategory(c.getName())});
         }
-        totalsLabel.setText("Total Categories: " + categoryModel.getRowCount()
-                + "    |    Medicine Records: " + controller.getAllMedicines().size());
+        totalsLabel.setText(categoryModel.getRowCount() + " categories, "
+                + controller.getAllMedicines().size() + " medicines");
         if (row < categoryModel.getRowCount()) {       // false if the list is empty
             categoryTable.setRowSelectionInterval(row, row);
         }
@@ -221,22 +153,31 @@ public class CategoryView extends JFrame {
     /** Shows the details and medicines of the selected category. */
     private void showDetails() {
         medicineModel.setRowCount(0);
-        idField.setText("");
-        nameField.setText("");
-        countField.setText("");
+        nameLabel.setText(" ");                        // empty, but keeps its height
 
         Category category = getSelected();
         if (category == null) {
             return;
         }
-        idField.setText(category.getId());
-        nameField.setText(category.getName());
-        countField.setText(String.valueOf(controller.countByCategory(category.getName())));
+        nameLabel.setText(category.getName());
+        int units = 0;
+        double value = 0;
         for (Medicine m : controller.getAllMedicines()) {
             if (m.getCategory().equalsIgnoreCase(category.getName())) {
-                medicineModel.addRow(new Object[]{m.getName()});
+                medicineModel.addRow(new Object[]{m.getName(), m.getQuantity(),
+                        m.getExpiryDate(), controller.getStatus(m)});
+                units = units + m.getQuantity();
+                value = value + m.getStockValue();
             }
         }
+        String medicines = String.valueOf(medicineModel.getRowCount());
+        totalsPanel.removeAll();
+        totalsPanel.add(Theme.createTotal("Medicines", medicines, Theme.LIGHT_GREEN));
+        totalsPanel.add(Theme.createTotal("Units in stock", String.format("%,d", units),
+                Theme.LIGHT_BLUE));
+        totalsPanel.add(Theme.createTotal("Stock value", String.format("Rs. %,.2f", value),
+                Theme.LIGHT_YELLOW));
+        totalsPanel.revalidate();                      // tells Swing to show the new ones
     }
 
     /** Asks for a name, then adds the new category. */

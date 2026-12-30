@@ -5,8 +5,7 @@ import com.meditrack.controller.MedicineController;
 import com.meditrack.controller.UserController;
 import com.meditrack.model.Medicine;
 import java.awt.BorderLayout;
-import java.awt.Dimension;
-import java.awt.Font;
+import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -27,22 +26,24 @@ public class MedicineListView extends JFrame {
     private final CategoryController categoryController;
     private final DefaultTableModel tableModel;
     private final JTable table;
+    private final JLabel totalLabel = new JLabel();
+    private final JPanel totalsPanel = new JPanel(new GridLayout(1, 4, 12, 0));
 
     // search and sort controls (they start working in Milestone 2)
     private final JComboBox<String> searchBox = new JComboBox<>(
             new String[]{"Name", "Description", "Expiry Date"});
-    private final JTextField searchField = new JTextField(16);
-    private final JButton searchButton = Theme.createButton("Search", Theme.DARK_BLUE);
+    private final JTextField searchField = new JTextField(13);
+    private final JButton searchButton = Theme.createButton("Search");
     private final JComboBox<String> sortBox = new JComboBox<>(
             new String[]{"Price", "Quantity", "Expiry Date"});
     private final JComboBox<String> orderBox = new JComboBox<>(
             new String[]{"Ascending", "Descending"});
-    private final JButton sortButton = Theme.createButton("Sort", Theme.DARK_BLUE);
+    private final JButton sortButton = Theme.createButton("Sort");
 
-    private final JButton addButton = Theme.createButton("Add Medicine", Theme.BLUE);
-    private final JButton editButton = Theme.createButton("Edit", Theme.BLUE);
-    private final JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
-    private final JButton undoButton = Theme.createButton("Undo Delete", Theme.BLUE);
+    private final JButton addButton = Theme.createMainButton("Add Medicine");
+    private final JButton editButton = Theme.createButton("Edit");
+    private final JButton deleteButton = Theme.createButton("Delete");
+    private final JButton undoButton = Theme.createButton("Undo Delete");
 
     public MedicineListView(MedicineController controller, CategoryController categoryController) {
         this.controller = controller;
@@ -52,20 +53,19 @@ public class MedicineListView extends JFrame {
             "Expiry Date", "Status"};
         tableModel = new DefaultTableModel(columns, 0);
         table = new JTable(tableModel);
-        styleTable();
+        JScrollPane scrollPane = Theme.createTablePane(table);
+        Theme.useColoredStatus(table, 38);             // 38 pixels high
+        setColumnWidths();
 
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.getViewport().setBackground(Theme.BACKGROUND);
+        JPanel tablePanel = new RoundedPanel(new BorderLayout(0, 12), Theme.WHITE);
+        tablePanel.add(createSearchSortPanel(), BorderLayout.NORTH);
+        tablePanel.add(scrollPane, BorderLayout.CENTER);
 
-        // the right side of the window: heading, table and buttons
-        JPanel content = new JPanel(new BorderLayout(0, 14));
-        content.setBackground(Theme.BACKGROUND);
-        content.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        // the right side of the window: heading, then the table
+        JPanel content = new JPanel(new BorderLayout(0, 12));
+        content.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
         content.add(createTopPanel(), BorderLayout.NORTH);
-        content.add(scrollPane, BorderLayout.CENTER);
-        if (UserController.isAdmin()) {                // staff can only view
-            content.add(createButtonPanel(), BorderLayout.SOUTH);
-        }
+        content.add(tablePanel, BorderLayout.CENTER);
 
         add(new SideMenu("Inventory", this, controller, categoryController), BorderLayout.WEST);
         add(content, BorderLayout.CENTER);
@@ -82,72 +82,56 @@ public class MedicineListView extends JFrame {
         refreshTable();
     }
 
-    /** Sets the fonts, colours and sizes of the table. */
-    private void styleTable() {
-        table.setDefaultEditor(Object.class, null);    // cells are read-only
-        table.setDefaultRenderer(Object.class, new CellRenderer());
-        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        table.setRowHeight(32);
-        table.setGridColor(Theme.LINE_GREY);
-
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
-        table.getTableHeader().setBackground(Theme.HEADER_GREY);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 32));
-
-        table.getColumn("Medicine Name").setPreferredWidth(160);
+    /** Gives the longer columns more space. */
+    private void setColumnWidths() {
+        table.getColumn("ID").setPreferredWidth(50);
+        table.getColumn("Medicine Name").setPreferredWidth(200);
+        table.getColumn("Category").setPreferredWidth(90);
         table.getColumn("Qty").setPreferredWidth(50);
-        table.getColumn("Expiry Date").setPreferredWidth(105);
-        table.getColumn("Status").setPreferredWidth(190);
+        table.getColumn("Expiry Date").setPreferredWidth(100);
+        table.getColumn("Status").setPreferredWidth(180);
     }
 
-    /** Creates the heading, with the search and sort panel under it. */
+    /** Creates the heading and buttons, with the four totals under them. */
     private JPanel createTopPanel() {
-        JLabel title = new JLabel("Medicine Inventory");
-        title.setFont(new Font("SansSerif", Font.BOLD, 21));
+        JPanel heading = new JPanel(new BorderLayout());
+        heading.add(Theme.createHeading("Medicine Inventory", totalLabel), BorderLayout.WEST);
+        if (UserController.isAdmin()) {                // staff can only view
+            heading.add(Theme.createButtonRow(undoButton, deleteButton, editButton, addButton),
+                    BorderLayout.EAST);
+        }
 
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBackground(Theme.BACKGROUND);
-        panel.add(title, BorderLayout.NORTH);
-        panel.add(createSearchSortPanel(), BorderLayout.CENTER);
+        JPanel panel = new JPanel(new BorderLayout(0, 14));
+        panel.add(heading, BorderLayout.NORTH);
+        panel.add(totalsPanel, BorderLayout.CENTER);
         return panel;
     }
 
     /** Creates the search controls on the left and the sort controls on the right. */
     private JPanel createSearchSortPanel() {
-        JPanel search = new JPanel();
-        search.setBackground(Theme.BACKGROUND);
+        Theme.styleDropdown(searchBox);
+        Theme.styleField(searchField);
+        Theme.styleDropdown(sortBox);
+        Theme.styleDropdown(orderBox);
+
+        JPanel search = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        search.setOpaque(false);
         search.add(new JLabel("Search by"));
         search.add(searchBox);
         search.add(searchField);
         search.add(searchButton);
 
-        JPanel sort = new JPanel();
-        sort.setBackground(Theme.BACKGROUND);
+        JPanel sort = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        sort.setOpaque(false);
         sort.add(new JLabel("Sort by"));
         sort.add(sortBox);
         sort.add(orderBox);
         sort.add(sortButton);
 
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
+        panel.setOpaque(false);                        // shows the white behind it
         panel.add(search, BorderLayout.WEST);
         panel.add(sort, BorderLayout.EAST);
-        return panel;
-    }
-
-    /** Creates the row of buttons under the table. */
-    private JPanel createButtonPanel() {
-        JPanel buttons = new JPanel(new GridLayout(1, 4, 12, 0));   // 1 row, 4 equal columns
-        buttons.setBackground(Theme.BACKGROUND);
-        buttons.add(addButton);
-        buttons.add(editButton);
-        buttons.add(deleteButton);
-        buttons.add(undoButton);
-
-        // keeps the buttons on the left instead of stretching them
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
-        panel.add(buttons, BorderLayout.WEST);
         return panel;
     }
 
@@ -159,6 +143,30 @@ public class MedicineListView extends JFrame {
             tableModel.addRow(new Object[]{m.getId(), m.getName(), m.getCategory(),
                     m.getQuantity(), price, m.getExpiryDate(), controller.getStatus(m)});
         }
+        totalLabel.setText(tableModel.getRowCount() + " medicines");
+        refreshTotals();
+    }
+
+    /** Counts the medicines again and shows the four totals. */
+    private void refreshTotals() {
+        int inStock = 0;
+        int expired = 0;
+        for (Medicine m : controller.getAllMedicines()) {
+            if (m.isExpired()) {
+                expired++;
+            } else if (controller.getStatus(m).equals("In Stock")) {
+                inStock++;
+            }
+        }
+        String low = String.valueOf(controller.countLowStock());
+        String expiring = String.valueOf(controller.countExpiringSoon());
+
+        totalsPanel.removeAll();
+        totalsPanel.add(Theme.createTotal("In stock", String.valueOf(inStock), Theme.LIGHT_GREEN));
+        totalsPanel.add(Theme.createTotal("Low stock", low, Theme.LIGHT_YELLOW));
+        totalsPanel.add(Theme.createTotal("Expiring soon", expiring, Theme.LIGHT_PURPLE));
+        totalsPanel.add(Theme.createTotal("Expired", String.valueOf(expired), Theme.LIGHT_RED));
+        totalsPanel.revalidate();                      // tells Swing to show the new ones
     }
 
     /** Opens the Add form, then refreshes the table when it closes. */

@@ -18,32 +18,39 @@ import javax.swing.JTextField;
 public class RegisterView extends JDialog {
 
     private final UserController userController;
-    private final JPanel fieldPanel = new JPanel(new GridLayout(0, 2, 10, 10));   // 2 columns
+    private final JPanel fieldPanel = new JPanel(new GridLayout(0, 2, 16, 12));   // 2 columns
 
     private final JTextField nameField = new JTextField(16);
     private final JTextField usernameField = new JTextField(16);
     private final JPasswordField passwordField = new JPasswordField(16);
     private final JPasswordField confirmField = new JPasswordField(16);
 
-    private final JButton registerButton = Theme.createButton("Register", Theme.BLUE);
-    private final JButton cancelButton = Theme.createButton("Cancel", Theme.DARK_BLUE);
+    private final JButton registerButton = Theme.createMainButton("Register");
+    private final JButton cancelButton = Theme.createButton("Cancel");
 
     public RegisterView(JFrame parent, UserController userController) {
         super(parent, "Create Account", true);         // true = must be closed first
         this.userController = userController;
+        getContentPane().setBackground(Theme.WHITE);
 
-        addRow("Full name", nameField);
-        addRow("Username", usernameField);
-        addRow("Password (6 or more characters)", passwordField);
-        addRow("Confirm password", confirmField);
+        addItem("Full name", nameField);
+        addItem("Username", usernameField);
+        addItem("Password (6 or more characters)", passwordField);
+        addItem("Confirm password", confirmField);
 
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setBackground(Theme.BACKGROUND);
-        buttonPanel.add(registerButton);
-        buttonPanel.add(cancelButton);
+        // the buttons go on the right, under the boxes
+        JPanel buttonPanel = new JPanel(new BorderLayout());
+        buttonPanel.setOpaque(false);
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(8, 24, 20, 24));
+        buttonPanel.add(Theme.createButtonRow(cancelButton, registerButton), BorderLayout.EAST);
 
-        fieldPanel.setBackground(Theme.BACKGROUND);
-        fieldPanel.setBorder(BorderFactory.createEmptyBorder(18, 18, 10, 18));
+        JPanel heading = Theme.createHeading("Create account",
+                new JLabel("Fill in all four boxes. New accounts are staff accounts."));
+        heading.setBorder(BorderFactory.createEmptyBorder(18, 24, 4, 24));
+        add(heading, BorderLayout.NORTH);
+
+        fieldPanel.setOpaque(false);
+        fieldPanel.setBorder(BorderFactory.createEmptyBorder(12, 24, 10, 24));
         add(fieldPanel, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
 
@@ -69,9 +76,9 @@ public class RegisterView extends JDialog {
         }
     }
 
-    /** Adds one label with its input box next to it. */
-    private void addRow(String text, JComponent field) {
-        fieldPanel.add(new JLabel(text));
-        fieldPanel.add(field);
+    /** Adds one label with its input box under it. */
+    private void addItem(String text, JComponent field) {
+        Theme.styleField(field);
+        fieldPanel.add(Theme.createFormItem(text, field));
     }
 }

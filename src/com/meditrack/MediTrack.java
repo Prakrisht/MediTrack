@@ -7,6 +7,7 @@ import com.meditrack.model.Category;
 import com.meditrack.model.Medicine;
 import com.meditrack.util.FileHandler;
 import com.meditrack.view.LoginView;
+import com.meditrack.view.Theme;
 import java.time.LocalDate;
 import javax.swing.SwingUtilities;
 
@@ -25,6 +26,7 @@ public class MediTrack {
             new UserController().register("Test Admin", "admin", "test123", "test123");
         }
 
+        Theme.setUp();                                 // colours and fonts, before any screen opens
         SwingUtilities.invokeLater(() ->
                 new LoginView(controller, categoryController).setVisible(true));
     }

@@ -8,14 +8,14 @@ import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 
-/** A panel with rounded corners. */
+/** A coloured panel with rounded corners. */
 public class RoundedPanel extends JPanel {
 
-    public RoundedPanel(LayoutManager layout) {
+    public RoundedPanel(LayoutManager layout, Color color) {
         super(layout);
-        setBackground(Color.WHITE);                    // white, unless it is changed later
+        setBackground(color);
         setOpaque(false);                              // so the corners stay see-through
-        setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        setBorder(BorderFactory.createEmptyBorder(10, 16, 12, 16));
     }
 
     /** Swing calls this to draw the panel. */
@@ -25,8 +25,6 @@ public class RoundedPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);    // smooth edges
         g2.setColor(getBackground());
-        g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
-        g2.setColor(Theme.LINE_GREY);
-        g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 20, 20);
+        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
     }
 }

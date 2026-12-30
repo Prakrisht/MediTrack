@@ -4,7 +4,6 @@ import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
 import com.meditrack.model.Medicine;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -12,12 +11,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
@@ -47,23 +44,25 @@ public class DashboardView extends JFrame {
             }
         });
 
-        // 2 rows and 2 columns: charts on top, tables below
-        JPanel boxes = new JPanel(new GridLayout(2, 2, 14, 14));
-        boxes.setBackground(Theme.BACKGROUND);
-        boxes.add(createBox("Stock added each week (Rs.)", createWeekChart()));
-        boxes.add(createBox("Stock added each month (Rs.)", createMonthChart()));
-        boxes.add(createBox("Needs attention", createScrollPane(attentionTable)));
-        boxes.add(createBox("Recently added", createScrollPane(recentTable)));
+        // two charts next to each other
+        JPanel charts = new JPanel(new GridLayout(1, 2, 12, 0));
+        charts.add(Theme.createSection("Stock added each week (Rs.)", createWeekChart()));
+        charts.add(Theme.createSection("Stock added each month (Rs.)", createMonthChart()));
 
-        JPanel middle = new JPanel(new BorderLayout(0, 14));
-        middle.setBackground(Theme.BACKGROUND);
-        middle.add(createCardPanel(), BorderLayout.NORTH);
-        middle.add(boxes, BorderLayout.CENTER);
+        // two tables under the charts
+        JPanel tables = new JPanel(new GridLayout(1, 2, 12, 0));
+        tables.setPreferredSize(new Dimension(0, 266));   // room for six rows
+        tables.add(Theme.createSection("Needs attention", Theme.createTablePane(attentionTable)));
+        tables.add(Theme.createSection("Recently added", Theme.createTablePane(recentTable)));
 
-        // the right side of the window: heading, cards and boxes
+        JPanel middle = new JPanel(new BorderLayout(0, 12));
+        middle.add(createTotalsPanel(), BorderLayout.NORTH);
+        middle.add(charts, BorderLayout.CENTER);     // takes the space that is left
+        middle.add(tables, BorderLayout.SOUTH);
+
+        // the right side of the window: heading, totals and sections
         JPanel content = new JPanel(new BorderLayout(0, 14));
-        content.setBackground(Theme.BACKGROUND);
-        content.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        content.setBorder(BorderFactory.createEmptyBorder(18, 22, 16, 22));
         content.add(createTopPanel(), BorderLayout.NORTH);
         content.add(middle, BorderLayout.CENTER);
 
@@ -78,42 +77,33 @@ public class DashboardView extends JFrame {
 
     /** Creates the heading, with the three buttons on the right. */
     private JPanel createTopPanel() {
-        JLabel title = new JLabel("Dashboard");
-        title.setFont(new Font("SansSerif", Font.BOLD, 24));
-
-        JButton addButton = Theme.createButton("Add Medicine", Theme.BLUE);
-        JButton editButton = Theme.createButton("Edit", Theme.BLUE);
-        JButton deleteButton = Theme.createButton("Delete", Theme.BLUE);
+        JButton addButton = Theme.createMainButton("Add Medicine");
+        JButton editButton = Theme.createButton("Edit");
+        JButton deleteButton = Theme.createButton("Delete");
         addButton.addActionListener(e -> openForm(null));
         editButton.addActionListener(e -> editSelected());
         deleteButton.addActionListener(e -> deleteSelected());
 
-        JPanel buttons = new JPanel(new GridLayout(1, 3, 10, 0));
-        buttons.setBackground(Theme.BACKGROUND);
-        buttons.add(addButton);
-        buttons.add(editButton);
-        buttons.add(deleteButton);
-
+        JLabel date = new JLabel(LocalDate.now().format(DateTimeFormatter.ofPattern("d MMMM yyyy")));
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Theme.BACKGROUND);
-        panel.add(title, BorderLayout.WEST);
-        panel.add(buttons, BorderLayout.EAST);
+        panel.add(Theme.createHeading("Dashboard", date), BorderLayout.WEST);
+        panel.add(Theme.createButtonRow(deleteButton, editButton, addButton), BorderLayout.EAST);
         return panel;
     }
 
-    /** Creates the four cards. */
-    private JPanel createCardPanel() {
-        JPanel cards = new JPanel(new GridLayout(1, 4, 14, 0));
-        cards.setBackground(Theme.BACKGROUND);
-        cards.add(Theme.createCard("cross", "Total medicines",
-                String.valueOf(controller.getAllMedicines().size())));
-        cards.add(Theme.createCard("low", "Low stock",
-                String.valueOf(controller.countLowStock())));
-        cards.add(Theme.createCard("clock", "Expiring soon",
-                String.valueOf(controller.countExpiringSoon())));
-        cards.add(Theme.createCard("money", "Total stock value",
-                String.format("Rs. %.2f", controller.getTotalStockValue())));
-        return cards;
+    /** Creates the four totals. */
+    private JPanel createTotalsPanel() {
+        String value = String.format("Rs. %,.2f", controller.getTotalStockValue());
+        int medicines = controller.getAllMedicines().size();
+        int low = controller.countLowStock();
+        int expiring = controller.countExpiringSoon();
+
+        JPanel totals = new JPanel(new GridLayout(1, 4, 12, 0));
+        totals.add(Theme.createTotal("Stock value", value, Theme.LIGHT_BLUE));
+        totals.add(Theme.createTotal("Medicines", String.valueOf(medicines), Theme.LIGHT_GREEN));
+        totals.add(Theme.createTotal("Low stock", String.valueOf(low), Theme.LIGHT_YELLOW));
+        totals.add(Theme.createTotal("Expiring soon", String.valueOf(expiring), Theme.LIGHT_PURPLE));
+        return totals;
     }
 
     /** Creates the chart for the last 5 weeks. The last bar ends today. */
@@ -148,8 +138,8 @@ public class DashboardView extends JFrame {
         for (Medicine m : controller.getNeedsAttention()) {
             model.addRow(new Object[]{m.getId(), m.getName(), controller.getStatus(m)});
         }
-        JTable table = createTable(model);
-        table.getColumn("ID").setPreferredWidth(45);
+        JTable table = new JTable(model);
+        table.getColumn("ID").setPreferredWidth(50);
         table.getColumn("Medicine Name").setPreferredWidth(150);
         table.getColumn("Status").setPreferredWidth(190);
         return table;
@@ -163,46 +153,12 @@ public class DashboardView extends JFrame {
             model.insertRow(0, new Object[]{m.getId(), m.getName(),
                     m.getQuantity(), m.getDateAdded()});   // row 0 is the top
         }
-        JTable table = createTable(model);
+        JTable table = new JTable(model);
         table.getColumn("ID").setPreferredWidth(50);
         table.getColumn("Medicine Name").setPreferredWidth(170);
         table.getColumn("Qty").setPreferredWidth(50);
         table.getColumn("Date Added").setPreferredWidth(105);
         return table;
-    }
-
-    /** Creates a table with the fonts and colours both tables use. */
-    private JTable createTable(DefaultTableModel model) {
-        JTable table = new JTable(model);
-        table.setDefaultEditor(Object.class, null);    // cells are read-only
-        table.setDefaultRenderer(Object.class, new CellRenderer());
-        table.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        table.setRowHeight(28);
-        table.setShowVerticalLines(false);
-        table.setGridColor(Theme.LINE_GREY);
-        table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 13));
-        table.getTableHeader().setBackground(Theme.HEADER_GREY);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 28));
-        return table;
-    }
-
-    /** Puts a table in a white scroll pane without a border. */
-    private JScrollPane createScrollPane(JTable table) {
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getViewport().setBackground(Color.WHITE);
-        return scrollPane;
-    }
-
-    /** Creates a rounded box with a heading and something under it. */
-    private JPanel createBox(String heading, JComponent inside) {
-        JLabel label = new JLabel(heading);
-        label.setFont(new Font("SansSerif", Font.BOLD, 15));
-
-        JPanel box = new RoundedPanel(new BorderLayout(0, 8));
-        box.add(label, BorderLayout.NORTH);
-        box.add(inside, BorderLayout.CENTER);
-        return box;
     }
 
     /** Returns the selected medicine, or null after showing a message. */

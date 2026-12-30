@@ -1,6 +1,5 @@
 package com.meditrack.view;
 
-import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -19,7 +18,7 @@ public class BarChart extends JPanel {
     public BarChart(String[] labels, double[] values) {
         this.labels = labels;
         this.values = values;
-        setBackground(Color.WHITE);
+        setBackground(Theme.WHITE);
     }
 
     /** Swing calls this to draw the chart. */
@@ -29,7 +28,7 @@ public class BarChart extends JPanel {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);    // smooth edges
-        g2.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        g2.setFont(Theme.font(Font.PLAIN, 12));
 
         // find the biggest value, because it gets the tallest bar
         double biggest = 1;
@@ -47,15 +46,15 @@ public class BarChart extends JPanel {
             int middle = space * i + space / 2;
             int height = (int) (values[i] / biggest * tallest);
 
-            g2.setColor(Theme.BLUE);
+            g2.setColor(Theme.YELLOW);
             g2.fillRect(middle - BAR_WIDTH / 2, bottom - height, BAR_WIDTH, height);
 
-            g2.setColor(Color.DARK_GRAY);
-            drawCentred(g2, String.format("%.0f", values[i]), middle, bottom - height - 6);
-            drawCentred(g2, labels[i], middle, bottom + 18); 
+            g2.setColor(Theme.GREY_TEXT);
+            drawCentred(g2, String.format("%,.0f", values[i]), middle, bottom - height - 6);
+            drawCentred(g2, labels[i], middle, bottom + 18);
         }
 
-        g2.setColor(Theme.LINE_GREY);
+        g2.setColor(Theme.FIELD_LINE);
         g2.drawLine(0, bottom, getWidth(), bottom);
     }
 

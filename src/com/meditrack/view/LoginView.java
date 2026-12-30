@@ -3,13 +3,13 @@ package com.meditrack.view;
 import com.meditrack.controller.CategoryController;
 import com.meditrack.controller.MedicineController;
 import com.meditrack.controller.UserController;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -26,18 +26,24 @@ public class LoginView extends JFrame {
     private final CategoryController categoryController;
     private final UserController userController = new UserController();
 
-    private final JTextField usernameField = new JTextField();
-    private final JPasswordField passwordField = new JPasswordField();
-    private final JButton loginButton = Theme.createButton("Login", Theme.BLUE);
-    private final JButton registerButton = Theme.createButton("Register", Theme.DARK_BLUE);
+    private final JTextField usernameField = new JTextField(24);
+    private final JPasswordField passwordField = new JPasswordField(24);
+    private final JButton loginButton = Theme.createMainButton("Login");
+    private final JButton registerButton = Theme.createButton("Register");
 
     public LoginView(MedicineController controller, CategoryController categoryController) {
         this.controller = controller;
         this.categoryController = categoryController;
 
-        JPanel screen = new JPanel(new GridLayout(1, 2));   // two equal halves
-        screen.add(createNamePanel());
-        screen.add(createFormPanel());
+        // a white panel in the middle of the window, with two halves
+        JPanel panel = new RoundedPanel(new GridLayout(1, 2), Theme.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+        panel.setPreferredSize(new Dimension(940, 540));
+        panel.add(createNamePanel());
+        panel.add(createFormPanel());
+
+        JPanel screen = new SoftBackground();
+        screen.add(panel);
         add(screen);
 
         loginButton.addActionListener(e -> login());
@@ -50,47 +56,35 @@ public class LoginView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     }
 
-    /** Creates the blue half with the app name. */
+    /** Creates the light blue half with the app name in the middle. */
     private JPanel createNamePanel() {
-        JLabel name = new JLabel("MediTrack");
-        name.setFont(new Font("SansSerif", Font.BOLD, 40));
-        name.setForeground(Color.WHITE);
-
-        JLabel subtitle = new JLabel("Medicine stock for small pharmacies");
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        subtitle.setForeground(Color.WHITE);
-
         JPanel text = new JPanel(new GridLayout(2, 1));
-        text.setBackground(Theme.DARK_BLUE);
-        text.add(name);
-        text.add(subtitle);
+        text.setOpaque(false);
+        text.add(Theme.createLabel("MediTrack", Font.BOLD, 44, Theme.TEXT));
+        text.add(Theme.createLabel("Medicine stock for small pharmacies", Font.PLAIN, 17,
+                Theme.GREY_TEXT));
 
-        JPanel panel = new JPanel(new GridBagLayout());     // keeps the text in the middle
-        panel.setBackground(Theme.DARK_BLUE);
-        panel.add(text);
+        JPanel panel = new RoundedPanel(new GridBagLayout(), Theme.LIGHT_BLUE);
+        panel.add(text);                               // GridBagLayout keeps it in the middle
         return panel;
     }
 
     /** Creates the white half with the login form. */
     private JPanel createFormPanel() {
-        JLabel title = new JLabel("Log in");
-        title.setFont(new Font("SansSerif", Font.BOLD, 24));
-
-        JPanel buttons = new JPanel(new GridLayout(1, 2, 10, 0));
-        buttons.setBackground(Color.WHITE);
+        JPanel buttons = new JPanel(new GridLayout(1, 2, 8, 0));
+        buttons.setOpaque(false);
         buttons.add(loginButton);
         buttons.add(registerButton);
 
-        usernameField.setPreferredSize(new Dimension(300, 36));
-        passwordField.setPreferredSize(new Dimension(300, 36));
+        Theme.styleField(usernameField);
+        Theme.styleField(passwordField);
 
+        JLabel help = new JLabel("Enter your username and password.");
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(Color.WHITE);
-        addRow(panel, title, 20);
-        addRow(panel, new JLabel("Username"), 5);
-        addRow(panel, usernameField, 14);
-        addRow(panel, new JLabel("Password"), 5);
-        addRow(panel, passwordField, 20);
+        panel.setOpaque(false);
+        addRow(panel, Theme.createHeading("Log in", help), 24);
+        addRow(panel, Theme.createFormItem("Username", usernameField), 14);
+        addRow(panel, Theme.createFormItem("Password", passwordField), 24);
         addRow(panel, buttons, 0);
         return panel;
     }

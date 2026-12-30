@@ -6,13 +6,14 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import javax.swing.JButton;
 
-/** A button with rounded corners. */
+/** A flat button with slightly rounded corners. */
 public class RoundedButton extends JButton {
 
     public RoundedButton(String text) {
         super(text);
         setContentAreaFilled(false);                   // turn off the normal button drawing
         setOpaque(false);
+        setRolloverEnabled(true);                      // notice when the mouse is over it
     }
 
     /** Swing calls this to draw the button. */
@@ -21,11 +22,18 @@ public class RoundedButton extends JButton {
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                 RenderingHints.VALUE_ANTIALIAS_ON);    // smooth edges
+
         g2.setColor(getBackground());
-        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
-        if (getBackground().equals(Color.WHITE)) {     // white buttons get a blue outline
-            g2.setColor(Theme.BLUE);
-            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 14, 14);
+        if (getModel().isRollover()) {                 // a little darker under the mouse
+            g2.setColor(new Color(getBackground().getRed() * 93 / 100,
+                    getBackground().getGreen() * 93 / 100,
+                    getBackground().getBlue() * 93 / 100));
+        }
+        g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+
+        if (getBackground().equals(Color.WHITE)) {     // white buttons get a grey outline
+            g2.setColor(Theme.FIELD_LINE);
+            g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
         }
         super.paintComponent(g);                       // draws the text on top
     }
