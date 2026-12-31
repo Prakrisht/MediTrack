@@ -101,7 +101,7 @@ public class MediTrack {
                 today.plusDays(20), today, "Pain and fever");
     }
 
-    /** Creates one sample medicine with the next ID and adds it. */
+    /** Creates one sample medicine with         the next ID and adds it. */
     private static void addSample(MedicineController controller, String name, String category,
                                   String batch, int quantity, double price,
                                   LocalDate expiry, LocalDate dateAdded, String description) {
